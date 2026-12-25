@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дрифт Газ</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%2316191d'/><circle cx='16' cy='16' r='7' fill='%23f0b429'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/":"/vendor/addons/"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<form id="menu">
+  <h1>Дрифт Газ</h1>
+  <label>Имя<input id="name" maxlength="16" autocomplete="off" placeholder="Гонщик"></label>
+  <fieldset><legend>Машина</legend><div id="cars" class="seg"></div><p id="carInfo"></p></fieldset>
+  <fieldset><legend>Цвет</legend><div id="colors"></div></fieldset>
+  <fieldset id="mapBox"><legend>Трасса</legend><div id="maps" class="seg"></div></fieldset>
+  <div class="row">
+    <label>Коробка<select id="gearbox"><option value="auto">Автомат</option><option value="manual">Ручная</option></select></label>
+    <label>Помощь рулю<select id="assist"><option value="1">Полная</option><option value="0.5">Слабая</option><option value="0">Выключена</option></select></label>
+  </div>
+  <label>Старая плёнка (VHS)<select id="film"><option value="1">Сильная</option><option value="0.55">Лёгкая</option><option value="0">Выключена</option></select></label>
+  <label>Код комнаты друга<input id="room" maxlength="8" autocomplete="off" placeholder="Пусто: новая комната"></label>
+  <button id="go" type="submit">Поехали</button>
+  <p id="err" role="alert"></p>
+</form>
+
+<div id="hud" hidden>
+  <div id="top">
+    <div id="roomBox"><span>Комната <b id="code"></b></span><button id="copy" type="button">Скопировать ссылку</button></div>
+    <ol id="players"></ol>
+    <div id="team">Командный счёт <b id="teamScore">0</b></div>
+  </div>
+  <div id="laps"><span>Круг <b id="lap">–</b></span><span>Лучший <b id="best">–</b></span><span id="ping"></span></div>
+  <div id="combo"><div id="tandem">Тандем ×2</div><div id="pts"></div><div id="mult"></div></div>
+  <div id="tape"><span>▶ PLAY</span><span id="tapeDate"></span></div>
+  <div id="toast" role="status"></div>
+  <canvas id="mini" width="360" height="360"></canvas>
+  <div id="dash">
+    <div id="angle"><b>0°</b><span>угол</span></div>
+    <div id="speed"><b>0</b><span>км/ч</span></div>
+    <div id="gear">1</div>
+    <div id="tach"><i></i></div>
+  </div>
+  <div id="chat"><div id="log"></div><input id="msg" maxlength="120" placeholder="Сообщение, Enter: отправить" hidden></div>
+  <div id="help"><b>W S A D</b> или стрелки: езда<br><b>Пробел</b>: ручник<br><b>Q E</b>: передачи<br><b>R</b>: вернуть на трассу<br><b>C</b>: камера, <b>M</b>: звук<br><b>V</b>: старая плёнка<br><b>Enter</b>: чат, <b>H</b>: скрыть подсказку</div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

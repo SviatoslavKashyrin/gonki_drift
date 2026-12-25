@@ -1,0 +1,18 @@
+{
+  "name": "drift-gaz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Браузерный дрифт с друзьями",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  }
+}
