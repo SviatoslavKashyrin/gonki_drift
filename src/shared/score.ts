@@ -1,9 +1,12 @@
 // Очки за дрифт: угол × скорость, множитель растёт с длиной связки, рядом с другом всё удваивается.
+export interface Mate { x: number; z: number; drifting: boolean }
+interface Scored { x: number; z: number; slipAngle: number; speed: number; hit: number }
+
 export class DriftScore {
-  constructor() { this.total = 0; this.clear(); }
+  total = 0; combo = 0; time = 0; idle = 0; mult = 1; drifting = false; tandem = false;
   clear() { this.combo = 0; this.time = 0; this.idle = 0; this.mult = 1; this.drifting = false; this.tandem = false; }
   /** Возвращает { banked } или { lost }, когда связка закончилась. */
-  update(dt, car, onRoad, mates) {
+  update(dt: number, car: Scored, onRoad: boolean, mates: Mate[]): { banked?: number; lost?: number } | null {
     const a = Math.abs(car.slipAngle), v = car.speed;
     this.drifting = a > 0.2 && a < 1.9 && v > 7 && onRoad;
     this.tandem = this.drifting && mates.some(m => m.drifting && Math.hypot(m.x - car.x, m.z - car.z) < 16);

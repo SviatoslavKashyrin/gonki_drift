@@ -16,14 +16,20 @@ input::placeholder { color: #8f949a; }
 button { cursor: pointer; }
 button:hover { background: #333a42; }
 :focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
-.seg { display: flex; gap: 6px; }
-.seg button { flex: 1; padding: 9px 4px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { flex: 1 1 30%; padding: 9px 4px; }
+#credits { margin: 0; font-size: 12px; color: var(--dim); }
+#credits a { color: inherit; }
 .seg [aria-pressed=true] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 #carInfo { margin: 7px 0 0; font-size: 14px; color: var(--dim); min-height: 20px; }
 #colors { display: flex; gap: 8px; }
 #colors button { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid #59616a; }
 #colors [aria-pressed=true] { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#sound label { grid-template-columns: 96px 1fr; align-items: center; min-height: 30px; }
+.vol { display: flex; align-items: center; gap: 10px; }
+.vol input { flex: 1; padding: 0; accent-color: var(--sun); }
+.vol output { width: 42px; text-align: right; color: var(--paper); font-variant-numeric: tabular-nums; }
 #go { background: var(--sun); border-color: var(--sun); color: var(--ink); font-size: 20px; font-weight: 700; padding: 12px; }
 #go:hover { background: #ffc94d; }
 #go:disabled { opacity: .6; cursor: wait; }
@@ -31,9 +37,10 @@ button:hover { background: #333a42; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgb(0 0 0 / .75); }
 #hud button, #hud input { pointer-events: auto; }
-#top { position: absolute; left: 20px; top: 18px; width: 260px; }
+#top { position: absolute; left: 20px; top: 18px; width: 290px; }
+#actions { display: flex; gap: 8px; margin-top: 8px; }
 #roomBox { display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap; }
-#copy { width: auto; font-size: 13px; padding: 4px 9px; background: rgb(22 25 29 / .75); }
+#copy, #actions button { width: auto; font-size: 13px; padding: 4px 9px; background: rgb(22 25 29 / .75); }
 #players { list-style: none; margin: 12px 0 8px; padding: 0; }
 #players li { display: flex; gap: 8px; align-items: center; padding: 2px 0; }
 #players i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #fff9; flex: none; }
@@ -66,5 +73,8 @@ button:hover { background: #333a42; }
 #log p { margin: 2px 0; overflow-wrap: anywhere; }
 #msg { background: rgb(22 25 29 / .85); }
 #help { position: absolute; right: 20px; top: 250px; background: rgb(22 25 29 / .75); padding: 10px 16px; border-radius: 6px; font-size: 14px; white-space: nowrap; }
+#soundPanel { position: absolute; right: 20px; top: 250px; width: 320px; background: rgb(22 25 29 / .85); padding: 10px 16px; border-radius: 6px; pointer-events: auto; }
 @media (max-width: 1000px) { #help { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+#loading { position: fixed; right: 24px; bottom: 150px; padding: 8px 14px; border-radius: 6px; background: rgb(22 25 29 / .85); pointer-events: none; }

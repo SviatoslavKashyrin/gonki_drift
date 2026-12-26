@@ -60,7 +60,10 @@ const shader = {
 };
 
 export class Vhs {
-  constructor(renderer, scene, camera) {
+  composer: EffectComposer;
+  pass: ShaderPass;
+
+  constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
     const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
     this.composer = new EffectComposer(renderer, target);
     this.pass = new ShaderPass(shader);
@@ -68,8 +71,8 @@ export class Vhs {
     // При системной настройке «меньше анимации» зерно живёт, но картинка не дёргается и не мигает
     this.pass.uniforms.motion.value = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
   }
-  resize(w, h, ratio) { this.composer.setPixelRatio(ratio); this.composer.setSize(w, h); this.pass.uniforms.aspect.value = w / h; }
-  render(amount, time, hit) {
+  resize(w: number, h: number, ratio: number) { this.composer.setPixelRatio(ratio); this.composer.setSize(w, h); this.pass.uniforms.aspect.value = w / h; }
+  render(amount: number, time: number, hit: number) {
     const u = this.pass.uniforms; u.amount.value = amount; u.time.value = time % 1000; u.hit.value = hit;
     this.composer.render();
   }

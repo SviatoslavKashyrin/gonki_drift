@@ -1,12 +1,12 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
-import { CarPhysics } from '../public/js/physics.js';
-import { CARS } from '../public/js/cars.js';
-import { Track, MAPS } from '../public/js/track.js';
+import { CarPhysics, type Controls } from '../src/shared/physics.ts';
+import { CARS } from '../src/shared/cars.ts';
+import { Track, MAPS, type MapId } from '../src/shared/track.ts';
 
 const lot = { wall: 1e9, surface: () => ({ grip: 1, drag: 0, road: true }), nearest: () => ({ dist: 0, x: 0, z: 0 }) };
-const deg = r => r * 180 / Math.PI;
-const run = (car, sec, inp, each) => {
+const deg = (r: number) => r * 180 / Math.PI;
+const run = (car: CarPhysics, sec: number, inp: Partial<Controls> | ((t: number, car: CarPhysics) => Partial<Controls>), each?: (t: number) => void) => {
   for (let t = 0; t < sec; t += 1 / 120) {
     car.step(1 / 120, { throttle: 0, brake: 0, steer: 0, handbrake: 0, ...(typeof inp === 'function' ? inp(t, car) : inp) }, lot);
     each?.(t);
@@ -46,7 +46,7 @@ for (const [id, spec] of Object.entries(CARS)) {
   });
 }
 
-for (const id of Object.keys(MAPS)) {
+for (const id of Object.keys(MAPS) as MapId[]) {
   test(`трасса ${id}: стены не пересекают дорогу`, () => {
     const t = new Track(id);
     const rmin = 1 / Math.max(...t.pts.map(p => Math.abs(p.k)));
@@ -62,7 +62,7 @@ for (const id of Object.keys(MAPS)) {
 }
 
 test('машину нельзя выбить за стену', () => {
-  const t = new Track('ring'), c = new CarPhysics(CARS.baron);
+  const t = new Track('ring'), c = new CarPhysics(CARS.delorean);
   const s = t.slot(0); c.reset(s.x, s.z, s.yaw + 1);
   for (let i = 0; i < 120 * 20; i++) c.step(1 / 120, { throttle: 1, brake: 0, steer: 0, handbrake: 0 }, t);
   assert.ok(Number.isFinite(c.x) && t.nearest(c.x, c.z).dist < t.wall);

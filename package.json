@@ -1,18 +1,31 @@
 {
   "name": "drift-gaz",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Браузерный дрифт с друзьями",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test test/*.test.js"
+    "start": "node server/index.ts",
+    "test": "vitest run",
+    "dev": "node --watch server/index.ts --dev",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "e2e": "vite build && playwright test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "dependencies": {
     "three": "^0.188.0",
     "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   }
 }
