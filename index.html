@@ -17,6 +17,7 @@
   <fieldset><legend>Машина</legend><div id="cars" class="seg"></div><p id="carInfo"></p></fieldset>
   <fieldset><legend>Цвет</legend><div id="colors"></div></fieldset>
   <fieldset id="mapBox"><legend>Трасса</legend><div id="maps" class="seg"></div></fieldset>
+  <div id="settings">
   <label>Управление<select id="control"><option value="easy">Простое: газ, руль и пробел для заноса</option><option value="normal">Обычное: всё вручную</option></select></label>
   <div class="row" id="expert">
     <label>Коробка<select id="gearbox"><option value="auto">Автомат</option><option value="manual">Ручная</option></select></label>
@@ -28,6 +29,7 @@
     <label>Моторы<span class="vol"><input id="vol-engine" type="range" min="0" max="100" step="5" aria-label="Моторы"><output for="vol-engine"></output></span></label>
     <label>Шины и удары<span class="vol"><input id="vol-tyres" type="range" min="0" max="100" step="5" aria-label="Шины и удары"><output for="vol-tyres"></output></span></label>
   </fieldset>
+  </div>
   <label>Код комнаты друга<input id="room" maxlength="8" autocomplete="off" placeholder="Пусто: новая комната"></label>
   <button id="go" type="submit">Поехали</button>
   <button id="fullMenu" type="button">На весь экран</button>
@@ -38,7 +40,7 @@
 <div id="hud" hidden>
   <div id="top">
     <div id="roomBox"><span>Комната <b id="code"></b></span><button id="copy" type="button">Скопировать ссылку</button></div>
-    <div id="actions"><button id="full" type="button">На весь экран</button><button id="exit" type="button">Выйти в меню</button></div>
+    <button id="menuBtn" type="button" aria-expanded="false" aria-controls="gameMenu">☰ Меню</button>
     <ol id="players"></ol>
     <div id="team">Командный счёт <b id="teamScore">0</b></div>
   </div>
@@ -54,8 +56,13 @@
     <div id="tach"><i></i></div>
   </div>
   <div id="chat"><div id="log"></div><input id="msg" maxlength="120" placeholder="Сообщение, Enter: отправить" hidden></div>
-  <div id="soundPanel" hidden></div>
-  <div id="help"><b>W S A D</b> или стрелки: езда<br><span data-mode="easy"><b>Пробел + поворот</b>: занос, держи весь поворот<br></span><span data-mode="normal"><b>Пробел</b>: ручник<br><b>Q E</b>: передачи<br></span><b>R</b>: вернуть на трассу<br><b>C</b>: камера, <b>M</b>: звук, <b>N</b>: громкость<br><b>V</b>: старая плёнка, <b>F</b>: весь экран<br><b>Enter</b>: чат, <b>H</b>: скрыть подсказку</div>
+  <div id="gameMenu" role="dialog" aria-label="Меню игры" hidden>
+    <h2>Меню</h2>
+    <button id="resume" type="button">Продолжить</button>
+    <button id="full" type="button">На весь экран</button>
+    <button id="exit" type="button">Выйти в главное меню</button>
+  </div>
+  <div id="help"><b>W S A D</b> или стрелки: езда<br><span data-mode="easy"><b>Пробел + поворот</b>: занос, держи весь поворот<br></span><span data-mode="normal"><b>Пробел</b>: ручник<br><b>Q E</b>: передачи<br></span><b>R</b>: вернуть на трассу<br><b>C</b>: камера, <b>M</b>: звук, <b>N</b> или <b>Esc</b>: меню и настройки<br><b>V</b>: старая плёнка, <b>F</b>: весь экран<br><b>Enter</b>: чат, <b>H</b>: скрыть подсказку</div>
 </div>
 <script type="module" src="/src/client/main.ts"></script>
 </body>

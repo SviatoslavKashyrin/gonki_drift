@@ -67,3 +67,11 @@ test('машину нельзя выбить за стену', () => {
   for (let i = 0; i < 120 * 20; i++) c.step(1 / 120, { throttle: 1, brake: 0, steer: 0, handbrake: 0 }, t);
   assert.ok(Number.isFinite(c.x) && t.nearest(c.x, c.z).dist < t.wall);
 });
+
+test('управление, сменённое на ходу, работает так же, как выбранное заранее', () => {
+  const inp = { throttle: 1, brake: 0, steer: 0, handbrake: 0 }, turn = { ...inp, steer: 1 };
+  const a = new CarPhysics(CARS.e30, { easy: true }), b = new CarPhysics(CARS.e30);
+  run(a, 1, turn); a.setControl({}); a.reset(0, 0, 0); // простой режим успел настроить руль под себя
+  for (const c of [a, b]) { run(c, 4, inp); run(c, 2, { ...turn, handbrake: 1 }); run(c, 2, turn); }
+  assert.deepEqual([a.x, a.z, a.yaw], [b.x, b.z, b.yaw]);
+});

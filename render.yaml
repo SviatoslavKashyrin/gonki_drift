@@ -1,0 +1,15 @@
+# Настройки хостинга Render: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: drift-gaz
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    # Vite лежит в devDependencies, без --include=dev хостинг его не поставит
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

@@ -38,9 +38,9 @@ button:hover { background: #333a42; }
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 3px rgb(0 0 0 / .75); }
 #hud button, #hud input { pointer-events: auto; }
 #top { position: absolute; left: 20px; top: 18px; width: 290px; }
-#actions { display: flex; gap: 8px; margin-top: 8px; }
+#menuBtn { margin-top: 8px; }
 #roomBox { display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap; }
-#copy, #actions button { width: auto; font-size: 13px; padding: 4px 9px; background: rgb(22 25 29 / .75); }
+#copy, #menuBtn { width: auto; font-size: 13px; padding: 4px 9px; background: rgb(22 25 29 / .75); }
 #players { list-style: none; margin: 12px 0 8px; padding: 0; }
 #players li { display: flex; gap: 8px; align-items: center; padding: 2px 0; }
 #players i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid #fff9; flex: none; }
@@ -73,7 +73,11 @@ button:hover { background: #333a42; }
 #log p { margin: 2px 0; overflow-wrap: anywhere; }
 #msg { background: rgb(22 25 29 / .85); }
 #help { position: absolute; right: 20px; top: 250px; background: rgb(22 25 29 / .75); padding: 10px 16px; border-radius: 6px; font-size: 14px; white-space: nowrap; }
-#soundPanel { position: absolute; right: 20px; top: 250px; width: 320px; background: rgb(22 25 29 / .85); padding: 10px 16px; border-radius: 6px; pointer-events: auto; }
+#settings { display: flex; flex-direction: column; gap: 12px; }
+#gameMenu { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; border-radius: 8px; background: rgb(22 25 29 / .94); text-shadow: none; pointer-events: auto; z-index: 1; }
+#gameMenu h2 { margin: 0; font-size: 26px; line-height: 1; }
+#gameMenu #resume { background: var(--sun); border-color: var(--sun); color: var(--ink); font-weight: 700; }
+#gameMenu #resume:hover { background: #ffc94d; }
 @media (max-width: 1000px) { #help { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 

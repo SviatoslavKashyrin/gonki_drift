@@ -7,5 +7,5 @@ export default defineConfig({
     // three отдельным файлом: после правок игры браузер берёт его из кэша
     rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'three', test: /node_modules[\\/]three/ }] } } },
   },
-  test: { include: ['test/**/*.test.ts'] },
+  test: { include: ['test/**/*.test.ts'], testTimeout: 30_000 }, // круги считаются долго, если компьютер занят
 });

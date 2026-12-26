@@ -76,7 +76,14 @@ $<HTMLInputElement>('name').value = store.name || ''; $<HTMLSelectElement>('gear
 const easy = () => $<HTMLSelectElement>('control').value !== 'normal';
 const control = () => { $('expert').hidden = easy(); };
 $<HTMLSelectElement>('control').value = store.control === 'normal' ? 'normal' : 'easy';
-$('control').onchange = control; control();
+const controls = () => (easy() ? { easy: true } : { auto: $<HTMLSelectElement>('gearbox').value === 'auto', assist: Number($<HTMLSelectElement>('assist').value) });
+const showKeys = () => { for (const o of document.querySelectorAll<HTMLElement>('#help [data-mode]')) o.hidden = (o.dataset.mode === 'easy') !== easy(); };
+const save = () => localStorage.setItem('drift', JSON.stringify({ ...pick, name: $<HTMLInputElement>('name').value.trim(), control: $<HTMLSelectElement>('control').value, gearbox: $<HTMLSelectElement>('gearbox').value, assist: $<HTMLSelectElement>('assist').value }));
+for (const id of ['control', 'gearbox', 'assist']) $(id).onchange = () => {
+  control(); if (mode !== 'play') return;
+  car.setControl(controls()); showKeys(); save(); $(id).blur(); // в заезде настройка действует сразу
+};
+control();
 $<HTMLInputElement>('room').value = new URLSearchParams(location.search).get('room') || '';
 const mapHint = () => { $('mapBox').hidden = !!$<HTMLInputElement>('room').value.trim(); }; // в чужой комнате трассу выбрал её создатель
 $<HTMLInputElement>('room').oninput = mapHint; mapHint();
@@ -88,11 +95,11 @@ function setFilm(v: string) {
   film = Number(v); $<HTMLSelectElement>('film').value = v; $('tape').hidden = !film;
   localStorage.setItem('drift-film', v);
 }
-$<HTMLSelectElement>('film').onchange = () => setFilm($<HTMLSelectElement>('film').value);
+$<HTMLSelectElement>('film').onchange = () => { setFilm($<HTMLSelectElement>('film').value); if (mode === 'play') $('film').blur(); };
 const savedFilm = localStorage.getItem('drift-film');
 setFilm(savedFilm && FILM.includes(savedFilm) ? savedFilm : '1');
 
-// Громкость: ползунки живут в меню, а в заезде переезжают в панель на клавише N
+// Громкость
 const volume: Volume = { ...FULL_VOLUME };
 let muted = false, mixer: Mixer | undefined;
 const savedVolume = JSON.parse(localStorage.getItem('drift-volume') || '{}');
@@ -106,10 +113,14 @@ for (const k of Object.keys(volume) as (keyof Volume)[]) {
   };
   slider.onpointerup = () => slider.blur(); // чтобы стрелки снова рулили
 }
-function soundPanel(open: boolean) {
-  $('soundPanel').hidden = !open;
-  if (open) $('help').hidden = true; else (document.activeElement as HTMLElement | null)?.blur();
+/** Меню поверх заезда. Настройки переезжают сюда из главного меню и обратно; игра при этом не останавливается. */
+function gameMenu(open: boolean) {
+  $('gameMenu').hidden = !open; $('menuBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('help').hidden = true;
+  (document.activeElement as HTMLElement | null)?.blur(); // иначе пробел нажмёт кнопку, а не ручник
 }
+$('menuBtn').onclick = () => gameMenu(!!$('gameMenu').hidden);
+$('resume').onclick = () => gameMenu(false);
 
 const tapeClock = () => {
   const d = new Date();
@@ -142,9 +153,9 @@ const input = new Input(code => {
   if (code === 'KeyQ') car.shift(-1);
   if (code === 'KeyR') respawn();
   if (code === 'KeyC') camMode = (camMode + 1) % 3;
-  if (code === 'KeyH') { const show = $('help').hidden; soundPanel(false); $('help').hidden = !show; }
+  if (code === 'KeyH') { const show = $('help').hidden; gameMenu(false); $('help').hidden = !show; }
   if (code === 'KeyF' && document.fullscreenEnabled) fullscreen();
-  if (code === 'KeyN') soundPanel(!!$('soundPanel').hidden);
+  if (code === 'KeyN' || code === 'Escape') gameMenu(!!$('gameMenu').hidden);
   if (code === 'KeyV') { setFilm(FILM[(FILM.indexOf($<HTMLSelectElement>('film').value) + 1) % 3]); toast(['Плёнка выключена', 'Лёгкая плёнка', 'Сильная плёнка'][Math.ceil(film * 1.5)]); }
   if (code === 'KeyM') { muted = !muted; mixer?.set(volume, muted); toast(muted ? 'Звук выключен' : 'Звук включён'); }
   if (code === 'Enter') { $<HTMLInputElement>('msg').hidden = false; input.keys = {}; setTimeout(() => $<HTMLInputElement>('msg').focus()); }
@@ -203,27 +214,27 @@ $('exit').onclick = () => {
   mySound?.stop(); mySound = undefined;
   mode = 'menu'; input.active = false; input.keys = {};
   score.total = 0; score.clear(); lap = null; best = lapPrev = 0; $('best').textContent = '–'; $('combo').className = '';
-  $('log').replaceChildren(); $<HTMLInputElement>('msg').value = ''; $('msg').hidden = true; $('toast').className = ''; soundPanel(false);
+  $('log').replaceChildren(); $<HTMLInputElement>('msg').value = ''; $('msg').hidden = true; $('toast').className = ''; gameMenu(false);
   history.replaceState(null, '', location.pathname); $<HTMLInputElement>('room').value = ''; mapHint();
-  $('film').parentElement!.after($('sound')); $('hud').hidden = true; $('menu').hidden = false; $<HTMLButtonElement>('go').disabled = false;
+  $('mapBox').after($('settings')); $('hud').hidden = true; $('menu').hidden = false; $<HTMLButtonElement>('go').disabled = false;
   setMap(pick.map); setCar(); // в чужой комнате трасса могла быть другой
 };
 
 $('menu').onsubmit = async e => {
   e.preventDefault(); $<HTMLButtonElement>('go').disabled = true; $('err').textContent = '';
   const name = $<HTMLInputElement>('name').value.trim() || 'Гонщик';
-  localStorage.setItem('drift', JSON.stringify({ ...pick, name, control: $<HTMLSelectElement>('control').value, gearbox: $<HTMLSelectElement>('gearbox').value, assist: $<HTMLSelectElement>('assist').value }));
+  save();
   try {
     mixer ??= new Mixer(volume, muted);
     const w = await net.connect({ name, car: pick.car, color: pick.color, map: pick.map, room: $<HTMLInputElement>('room').value });
     me = { id: w.id, name, room: w.room };
     setMap(w.map); mode = 'play'; input.active = true; setCar();
-    car = new CarPhysics(CARS[pick.car], easy() ? { easy: true } : { auto: $<HTMLSelectElement>('gearbox').value === 'auto', assist: Number($<HTMLSelectElement>('assist').value) });
+    car = new CarPhysics(CARS[pick.car], controls());
     const s = track.slot(w.slot); car.reset(s.x, s.z, s.yaw);
     mySound = new CarAudio(mixer.ctx, mixer.engine, pick.car, mixer.tyres, track.theme === 'snow');
     w.players.forEach(addRemote);
     history.replaceState(null, '', '?room=' + w.room);
-    $('code').textContent = w.room; $('menu').hidden = true; $('soundPanel').append($('sound')); for (const o of document.querySelectorAll<HTMLElement>('#help [data-mode]')) o.hidden = (o.dataset.mode === 'easy') !== easy(); $('hud').hidden = false; (document.activeElement as HTMLElement | null)?.blur(); snapCam = true; drawMap();
+    $('code').textContent = w.room; $('menu').hidden = true; $('resume').after($('settings')); showKeys(); $('hud').hidden = false; (document.activeElement as HTMLElement | null)?.blur(); snapCam = true; drawMap();
     $('help').hidden = false; clearTimeout(helpT); helpT = setTimeout(() => { $('help').hidden = true; }, 20000);
   } catch (err) { $('err').textContent = (err as Error).message; $<HTMLButtonElement>('go').disabled = false; }
 };

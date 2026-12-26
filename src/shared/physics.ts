@@ -60,6 +60,12 @@ export class CarPhysics {
     this.reset(0, 0, 0);
   }
 
+  /** Меняет управление на ходу. */
+  setControl({ auto = true, assist = 1, easy = false }) {
+    if (auto && !this.auto && this.gear === 0) this.gear = 1; // автомат не умеет включаться с нейтрали
+    Object.assign(this, { auto, assist, easy, kick: false, tc: 1 }); this.angle = 0.8;
+  }
+
   reset(x: number, z: number, yaw: number) {
     Object.assign(this, {
       x, z, yaw, vx: 0, vz: 0, r: 0, steer: 0, throttle: 0, brake: 0, beta: 0, betaV: 0,

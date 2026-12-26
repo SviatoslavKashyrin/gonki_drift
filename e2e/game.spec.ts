@@ -11,14 +11,14 @@ test('громкость меняется в меню и в заезде и за
   await page.getByLabel('Моторы').fill('40');
   await page.getByRole('button', { name: 'Поехали' }).click();
   await expect(page.locator('#hud')).toBeVisible();
-  await expect(page.locator('#soundPanel')).toBeHidden();
+  await expect(page.locator('#gameMenu')).toBeHidden();
   await page.keyboard.press('KeyN');
   await expect(page.getByLabel('Моторы')).toHaveValue('40');
   await page.getByLabel('Общая').fill('55');
   await page.getByLabel('Общая').focus();
   await page.screenshot({ path: 'test-results/sound.png' });
   await page.keyboard.press('KeyN'); // закрывается, даже когда выбран ползунок
-  await expect(page.locator('#soundPanel')).toBeHidden();
+  await expect(page.locator('#gameMenu')).toBeHidden();
 
   await page.reload();
   await expect(page.getByLabel('Общая')).toHaveValue('55');
@@ -36,10 +36,20 @@ test('полный экран, выход в меню и новый заезд �
   await page.getByRole('button', { name: 'Поехали' }).click();
   await expect(page.locator('#hud')).toBeVisible();
   expect((await game(page)).map).toBe('neon');
+  await page.locator('#menuBtn').click();
+  await expect(page.locator('#gameMenu')).toBeVisible();
+  await page.screenshot({ path: 'test-results/game-menu.png' });
+  await page.getByLabel('Управление').selectOption('normal'); // действует сразу, без нового заезда
+  await page.getByLabel('Коробка').selectOption('manual');
+  expect(await page.evaluate(() => { const { easy, auto } = (window as unknown as { __game: { car: { easy: boolean; auto: boolean } } }).__game.car; return { easy, auto }; })).toEqual({ easy: false, auto: false });
+  await page.getByLabel('Управление').selectOption('easy');
+  await page.getByRole('button', { name: 'Продолжить' }).click();
+  await expect(page.locator('#gameMenu')).toBeHidden();
+  await page.locator('#menuBtn').click();
   await page.locator('#full').click();
   await expect.poll(full).toBe(false);
 
-  await page.getByRole('button', { name: 'Выйти в меню' }).click();
+  await page.getByRole('button', { name: 'Выйти в главное меню' }).click();
   await expect(page.locator('#menu')).toBeVisible();
   await expect(page.locator('#hud')).toBeHidden();
   await expect(page.getByLabel('Общая')).toBeVisible(); // ползунки вернулись в меню
